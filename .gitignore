@@ -1,5 +1,16 @@
-
+# Bağımlılıklar ve build çıktıları
 node_modules/
 dist/
+dist-ssr/
+
+# Ortam değişkenleri ve gizli anahtarlar (GitHub'a yüklenmez)
 .env
-.env.*
+.env.local
+.env.*.local
+
+# Editör ve sistem dosyaları
+.DS_Store
+*.log
+npm-debug.log*
+.vscode/*
+!.vscode/extensions.json

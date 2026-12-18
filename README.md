@@ -64,3 +64,10 @@ src/
 - Uygulama şu anda tamamen çalışan **Demo Simülasyon Motoru** (`src/services/mockAIService.js`) ile çalışır.
 - İleride gerçek yapay zekâ entegrasyonu için `src/services/aiService.js` hazır yapıdadır. API anahtarlarının güvenliği için anahtar frontend koduna yazılmamalı, kendi backend proxy sunucunuz üzerinden `VITE_AI_PROXY_URL` ile bağlanmalıdır.
 - Değerlendirme raporları demo algoritmasıyla üretilir; klinik veya uzman değerlendirmesi yerine geçmez.
+
+## GitHub Pages ile Ücretsiz Yayınlama
+- Canlı yayın adresi: `https://pelinadali35.github.io/sanal-danisan/`
+- `vite.config.js` içinde `base: '/sanal-danisan/'` tanımlıdır.
+- `.github/workflows/deploy.yml` dosyası `main` dalına yapılan her `push` sonrasında `npm ci` ve `npm run build` çalıştırarak `dist/` klasörünü otomatik olarak GitHub Pages'e yayınlar.
+- GitHub depo ayarlarından **Settings → Pages → Build and deployment → Source: GitHub Actions** seçilmelidir.
+- `npm ci` adımının çalışabilmesi için ilk yüklemeden önce yerelinizde `npm install` çalıştırıp oluşan `package-lock.json` dosyasını repoya eklemeyi unutmayın.

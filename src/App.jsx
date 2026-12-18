@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from './components/AppShell';
 import ChatPage from './pages/ChatPage';
 import ClientsPage from './pages/ClientsPage';
@@ -35,7 +35,7 @@ export default function App() {
   const latestReportId = reports[0]?.id || null;
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route
           path="/giris"
@@ -125,6 +125,6 @@ export default function App() {
           element={<Navigate to={student ? '/anasayfa' : '/giris'} replace />}
         />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
