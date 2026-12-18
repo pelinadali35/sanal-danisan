@@ -29,6 +29,10 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: GitHub Pages Yapılandır
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Bağımlılıkları Yükle
         run: npm ci
 
