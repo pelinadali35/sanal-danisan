@@ -171,6 +171,31 @@ export const CLIENTS_DATA = [
   },
 ];
 
+export function getCustomClients() {
+  try {
+    return JSON.parse(
+      localStorage.getItem('customClients') || '[]'
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function getAllClients() {
+  return [...CLIENTS_DATA, ...getCustomClients()];
+}
+
+export function saveCustomClient(client) {
+  const clients = getCustomClients();
+  clients.push(client);
+  localStorage.setItem(
+    'customClients',
+    JSON.stringify(clients)
+  );
+}
+
 export function getClientById(clientId) {
-  return CLIENTS_DATA.find((client) => client.id === clientId) || CLIENTS_DATA[0];
+  return getAllClients().find(
+    client => client.id === clientId
+  ) || CLIENTS_DATA[0];
 }
