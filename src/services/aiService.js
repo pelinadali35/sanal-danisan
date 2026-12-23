@@ -19,6 +19,10 @@ export const aiService = {
     return AI_PROXY_URL ? 'proxy-api' : 'demo';
   },
 
+  getProxyBaseUrl() {
+    return AI_PROXY_URL;
+  },
+
   async sendMessageToClient(payload) {
     if (AI_PROXY_URL) {
       try {

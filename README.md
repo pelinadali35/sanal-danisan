@@ -60,9 +60,10 @@ src/
    ```
 4. Tarayıcıdan `http://localhost:5173` adresini açın.
 
-## Gerçek Yapay Zekâ API Altyapısı Hakkında
-- Uygulama şu anda tamamen çalışan **Demo Simülasyon Motoru** (`src/services/mockAIService.js`) ile çalışır.
-- İleride gerçek yapay zekâ entegrasyonu için `src/services/aiService.js` hazır yapıdadır. API anahtarlarının güvenliği için anahtar frontend koduna yazılmamalı, kendi backend proxy sunucunuz üzerinden `VITE_AI_PROXY_URL` ile bağlanmalıdır.
+## Gerçek Yapay Zekâ API ve Sesli Görüşme Altyapısı Hakkında
+- Uygulama şu anda tamamen çalışan **Demo Simülasyon Motoru** (`src/services/mockAIService.js`) ve tarayıcı tabanlı **Sesli Görüşme Servisi** (`src/services/voiceService.js`) ile çalışır.
+- Öğrenci mikrofon simgesine basarak konuşabilir (Web Speech API `tr-TR`), sanal danışan yanıtları seslendirilebilir ve her danışan mesajı üzerinde **Dinle / Durdur** kontrolleri bulunur.
+- İleride gerçek yapay zekâ ve doğal insan sesi (OpenAI Whisper/TTS, ElevenLabs vb.) entegrasyonu için `src/services/aiService.js` ve `src/services/voiceService.js` hazırdır. API anahtarlarının güvenliği için anahtar frontend koduna yazılmamalı, kendi backend proxy sunucunuz üzerinden `VITE_AI_PROXY_URL` ile bağlanmalıdır.
 - Değerlendirme raporları demo algoritmasıyla üretilir; klinik veya uzman değerlendirmesi yerine geçmez.
 
 ## GitHub Pages ile Ücretsiz Yayınlama

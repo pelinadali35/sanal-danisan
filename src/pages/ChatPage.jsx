@@ -5,15 +5,21 @@ import {
   Clock,
   HeartHandshake,
   Lightbulb,
+  Mic,
+  MicOff,
   RotateCcw,
   Send,
   Sparkles,
+  Square,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ClientAvatar from '../components/ClientAvatar';
 import { getClientById } from '../data/clientsData';
 import { aiService } from '../services/aiService';
 import { storageService } from '../services/storageService';
+import { voiceService } from '../services/voiceService';
 
 function formatTimestamp(isoString) {
   try {
@@ -49,10 +55,43 @@ export default function ChatPage({ student, onSaveReport }) {
   const [showTips, setShowTips] = useState(false);
   const [warningNotice, setWarningNotice] = useState('');
 
+  // Sesli görüşme durumları
+  const [autoSpeakEnabled, setAutoSpeakEnabled] = useState(() =>
+    voiceService.isTtsSupported(),
+  );
+  const [autoSendVoice, setAutoSendVoice] = useState(true);
+  const [isListening, setIsListening] = useState(false);
+  const [liveTranscript, setLiveTranscript] = useState('');
+  const [speakingMessageId, setSpeakingMessageId] = useState(null);
+
   const messagesEndRef = useRef(null);
+  const sendMessageRef = useRef(null);
+  const autoSendVoiceRef = useRef(autoSendVoice);
+  const autoSpeakRef = useRef(autoSpeakEnabled);
+
+  useEffect(() => {
+    autoSendVoiceRef.current = autoSendVoice;
+  }, [autoSendVoice]);
+
+  useEffect(() => {
+    autoSpeakRef.current = autoSpeakEnabled;
+  }, [autoSpeakEnabled]);
+
+  useEffect(() => {
+    return () => {
+      voiceService.stopListening();
+      voiceService.stopSpeaking();
+    };
+  }, []);
 
   // İlk açılışta LocalStorage'daki aktif sohbeti yükle veya açılış mesajıyla başlat
   useEffect(() => {
+    voiceService.stopListening();
+    voiceService.stopSpeaking();
+    setIsListening(false);
+    setLiveTranscript('');
+    setSpeakingMessageId(null);
+
     const saved = storageService.getActiveChat(client.id);
     if (saved && Array.isArray(saved.messages) && saved.messages.length > 0) {
       setMessages(saved.messages);
@@ -98,12 +137,91 @@ export default function ChatPage({ student, onSaveReport }) {
 
   const counselorTurnCount = messages.filter((m) => m.sender === 'counselor').length;
 
+  function stopClientSpeech() {
+    voiceService.stopSpeaking();
+    setSpeakingMessageId(null);
+  }
+
+  function speakClientMessage(message) {
+    if (!message || !message.text) return;
+    if (isListening) {
+      voiceService.stopListening();
+      setIsListening(false);
+    }
+    voiceService.speak({
+      text: message.text,
+      voiceSettings: client.voiceSettings,
+      onStart: () => setSpeakingMessageId(message.id),
+      onEnd: () =>
+        setSpeakingMessageId((current) => (current === message.id ? null : current)),
+      onError: (errMsg) => {
+        setSpeakingMessageId(null);
+        if (errMsg) setWarningNotice(errMsg);
+      },
+    });
+  }
+
+  function toggleAutoSpeak() {
+    setAutoSpeakEnabled((prev) => {
+      const next = !prev;
+      if (!next) {
+        stopClientSpeech();
+      }
+      return next;
+    });
+  }
+
+  function handleToggleMicrophone() {
+    if (isEvaluating || isTyping) return;
+    setWarningNotice('');
+
+    if (isListening) {
+      voiceService.stopListening();
+      setIsListening(false);
+      return;
+    }
+
+    stopClientSpeech();
+    setLiveTranscript('');
+
+    const started = voiceService.startListening({
+      onInterim: (previewText) => {
+        setLiveTranscript(previewText);
+      },
+      onResult: (finalText) => {
+        setLiveTranscript('');
+        if (autoSendVoiceRef.current) {
+          sendMessageRef.current?.(finalText);
+        } else {
+          setInputText((prev) => (prev.trim() ? `${prev.trim()} ${finalText}` : finalText));
+        }
+      },
+      onError: (errMsg) => {
+        setWarningNotice(errMsg);
+      },
+      onEnd: () => {
+        setIsListening(false);
+      },
+    });
+
+    if (started) {
+      setIsListening(true);
+    }
+  }
+
   async function handleSendMessage(presetText) {
     const raw = typeof presetText === 'string' ? presetText : inputText;
     const text = raw.trim();
     if (!text || isTyping || isEvaluating) return;
 
     setWarningNotice('');
+    if (isListening) {
+      voiceService.stopListening();
+      setIsListening(false);
+      setLiveTranscript('');
+    }
+    stopClientSpeech();
+
     if (typeof presetText !== 'string') {
       setInputText('');
     }
@@ -137,9 +255,21 @@ export default function ChatPage({ student, onSaveReport }) {
     setTrustLevel(reply.updatedTrustLevel);
     setMessages((prev) => [...prev, clientMsg]);
     setIsTyping(false);
+
+    if (autoSpeakRef.current) {
+      speakClientMessage(clientMsg);
+    }
   }
 
+  useEffect(() => {
+    sendMessageRef.current = handleSendMessage;
+  });
+
   function handleResetConversation() {
+    voiceService.stopListening();
+    stopClientSpeech();
+    setIsListening(false);
+    setLiveTranscript('');
     storageService.clearActiveChat(client.id);
     const opening = {
       id: `opening_${client.id}_${Date.now()}`,
@@ -163,6 +293,9 @@ export default function ChatPage({ student, onSaveReport }) {
       return;
     }
 
+    voiceService.stopListening();
+    stopClientSpeech();
+    setIsListening(false);
     setIsEvaluating(true);
     const report = await aiService.generateSessionReport({
       client,
@@ -221,6 +354,28 @@ export default function ChatPage({ student, onSaveReport }) {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={toggleAutoSpeak}
+            title={autoSpeakEnabled ? 'Otomatik Sesli Yanıt Açık' : 'Otomatik Sesli Yanıt Kapalı'}
+          >
+            {autoSpeakEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            <span>{autoSpeakEnabled ? 'Ses Açık' : 'Ses Kapalı'}</span>
+          </button>
+
+          {speakingMessageId && (
+            <button
+              type="button"
+              className="btn btn-danger-soft btn-sm"
+              onClick={stopClientSpeech}
+              title="Sesli Okumayı Durdur"
+            >
+              <Square size={13} />
+              <span>Durdur</span>
+            </button>
+          )}
+
           <button
             type="button"
             className="btn btn-outline btn-sm"
@@ -347,6 +502,30 @@ export default function ChatPage({ student, onSaveReport }) {
               </div>
 
               <div className="bubble">{msg.text}</div>
+
+              {!isCounselor && (
+                <div className="bubble-audio-actions">
+                  {speakingMessageId === msg.id ? (
+                    <button
+                      type="button"
+                      className="bubble-audio-btn active"
+                      onClick={stopClientSpeech}
+                    >
+                      <Square size={12} />
+                      <span>Durdur</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="bubble-audio-btn"
+                      onClick={() => speakClientMessage(msg)}
+                    >
+                      <Volume2 size={13} />
+                      <span>Dinle</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
@@ -383,28 +562,90 @@ export default function ChatPage({ student, onSaveReport }) {
         </div>
       )}
 
-      {/* Mesaj Yazma ve Gönderme Alanı */}
+      {/* Mikrofon Dinleme veya Sesli Mod Çubuğu */}
+      {isListening && (
+        <div className="voice-status-bar" role="status" aria-live="polite">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+            <span className="voice-pulse-dot" />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#5A3B86' }}>
+                Mikrofon açık — konuşabilirsiniz
+              </div>
+              {liveTranscript && (
+                <div
+                  style={{
+                    fontSize: '0.82rem',
+                    color: '#30283B',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  “{liveTranscript}”
+                </div>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="btn btn-danger-soft btn-sm"
+            onClick={handleToggleMicrophone}
+          >
+            <Square size={12} />
+            <span>Durdur</span>
+          </button>
+        </div>
+      )}
+
+      {/* Mesaj Yazma ve Mikrofonla Konuşma Alanı */}
       <div className="chat-input-bar">
         <textarea
           className="chat-textarea"
           rows={1}
-          placeholder="Danışana psikolojik danışman yanıtınızı yazın... (Göndermek için Enter)"
+          placeholder="Yanıtınızı yazın veya mikrofona tıklayıp konuşun..."
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={isTyping || isEvaluating}
         />
+
+        <button
+          type="button"
+          className={`btn btn-mic ${isListening ? 'listening' : ''}`}
+          onClick={handleToggleMicrophone}
+          disabled={isTyping || isEvaluating}
+          title={isListening ? 'Mikrofonu Durdur' : 'Mikrofonla Konuş'}
+          aria-label={isListening ? 'Mikrofonu Durdur' : 'Mikrofonla Konuş'}
+        >
+          {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+        </button>
+
         <button
           type="button"
           className="btn btn-primary"
           onClick={() => handleSendMessage()}
           disabled={!inputText.trim() || isTyping || isEvaluating}
           aria-label="Mesaj Gönder"
-          style={{ height: 46, padding: '0 18px' }}
+          style={{ height: 46, padding: '0 16px', flexShrink: 0 }}
         >
           <Send size={18} />
-          <span>Gönder</span>
+          <span className="send-btn-label">Gönder</span>
         </button>
+      </div>
+
+      <div className="voice-footer-hint">
+        <label className="voice-checkbox-label">
+          <input
+            type="checkbox"
+            checked={autoSendVoice}
+            onChange={(e) => setAutoSendVoice(e.target.checked)}
+          />
+          <span>Konuşmam bitince mesajı otomatik gönder</span>
+        </label>
+        {client.voiceSettings?.toneLabel && (
+          <span style={{ color: '#6E6280' }}>{client.voiceSettings.toneLabel}</span>
+        )}
       </div>
     </div>
   );

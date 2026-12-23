@@ -17,6 +17,11 @@ export const CLIENTS_DATA = [
     openingMessage:
       'Merhaba... Açıkçası buraya gelmek bile beni biraz gerdi. Son haftalarda kafamın içinde hiç susmayan bir alarm var sanki. Ya bu dönemi toparlayamazsam, ya geleceğim tamamen boşa giderse diye düşünmekten uyuyamıyorum.',
     openingEmotion: 'Tedirgin',
+    voiceSettings: {
+      pitch: 1.12,
+      rate: 1.05,
+      toneLabel: 'Hızlı ve tedirgin ses tonu',
+    },
     counselorTips: [
       'Hemen "Endişelenme, geçer" demek yerine yaşadığı kaygıyı ve bedensel yükü yansıtın.',
       'Felaketleştirme düşüncelerini somutlaştırmak için açık uçlu sorular kullanın.',
@@ -46,6 +51,11 @@ export const CLIENTS_DATA = [
     openingMessage:
       'Baştan söyleyeyim, buraya kendi isteğimle bayıla bayıla gelmedim. Herkes "Mert çok sinirli, öfkeni kontrol et" diyor ama kimse beni ne kadar kışkırttıklarına bakmıyor. Siz de bana "derin nefes al" diyecekseniz hiç başlamayalım.',
     openingEmotion: 'Tepkili',
+    voiceSettings: {
+      pitch: 0.9,
+      rate: 1.04,
+      toneLabel: 'Vurgulu ve gergin ses tonu',
+    },
     counselorTips: [
       'Savunmaya geçmeden sakin kalın; nasihat veya emir cümlelerinden kaçının.',
       'Öfkenin altındaki haksızlık, yorgunluk veya kırgınlık duygusunu yansıtmaya odaklanın.',
@@ -75,6 +85,11 @@ export const CLIENTS_DATA = [
     openingMessage:
       'Bilmiyorum ki nereden başlasam... Son günlerde sabah yataktan kalkmak bile çok anlamsız geliyor. Herkes hayatına devam ediyor ama ben sanki olduğum yerde donup kaldım.',
     openingEmotion: 'Çökkün',
+    voiceSettings: {
+      pitch: 0.94,
+      rate: 0.86,
+      toneLabel: 'Yavaş ve düşük enerjili ses tonu',
+    },
     counselorTips: [
       '"Pozitif düşün, daha gençsin" gibi ifadeler yerine üzüntüsüne alan açın.',
       'Yargılamadan ve acele etmeden yanında durduğunuzu hissettirin.',
@@ -104,6 +119,11 @@ export const CLIENTS_DATA = [
     openingMessage:
       'İyi günler... Şey, danışmanlık birimi yönlendirdi de geldim. Çok anlatacak bir şeyim yok aslında. Yani... normal gidiyor her şey, sadece pek konuşmayı sevmiyorum.',
     openingEmotion: 'Çekingen',
+    voiceSettings: {
+      pitch: 0.98,
+      rate: 0.88,
+      toneLabel: 'Sakin ve çekingen ses tonu',
+    },
     counselorTips: [
       'Üst üste çok soru sormayın; tek seferde tek, yumuşak bir soru yöneltin.',
       'Kısa yanıtlarını sabırla karşılayın ve konuşma temposuna uyum sağlayın.',
@@ -133,6 +153,11 @@ export const CLIENTS_DATA = [
     openingMessage:
       'Açık konuşayım, daha önce de bir uzmana gittim ve pek bir işe yaramadı. Şimdi bana "Bu size ne hissettiriyor?" diye sorup duracaksınız değil mi? Vaktim kısıtlı, gerçekten bir faydası olacak mı?',
     openingEmotion: 'Kuşkucu',
+    voiceSettings: {
+      pitch: 0.95,
+      rate: 0.96,
+      toneLabel: 'Ölçülü ve mesafeli ses tonu',
+    },
     counselorTips: [
       'Bilginizi kanıtlamaya çalışmayın ve savunmaya geçmeyin.',
       'Geçmişteki olumsuz deneyimine ve kuşkusuna saygı duyduğunuzu gösterin.',
