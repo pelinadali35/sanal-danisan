@@ -38,6 +38,8 @@ jobs:
 
       - name: Projeyi Oluştur
         run: npm run build
+        env:
+          VITE_AI_PROXY_URL: https://sanal-danisan.onrender.com
 
       - name: Pages Paketini Yükle
         uses: actions/upload-pages-artifact@v3
